@@ -567,15 +567,15 @@
                     <div class="flex items-center gap-2.5">
                         <span class="w-2.5 h-6 bg-amber-500 rounded-sm"></span>
                         <h2 class="font-display text-lg sm:text-2xl font-bold uppercase tracking-wide text-white">
-                            5. Archivo Histórico Completo de Bandas (175 Bandas • 251 Participaciones • 2016–2027)
+                            5. Archivo Histórico Completo de Bandas (<span id="bands-total-title">140</span> Bandas • <span id="shows-total-title">165</span> Participaciones • 2016–2027)
                         </h2>
                     </div>
                     <p class="text-xs sm:text-sm text-zlive-steel mt-1">
-                        Explora las 175 bandas y 251 participaciones acumuladas en Z! Live (2016–2027) con su subgénero, origen y ediciones: filtra por nombre, país, género, etapa o edición concreta (incluyendo las 19 confirmadas para 2027).
+                        Explora las <span id="bands-total-desc">140</span> bandas y <span id="shows-total-desc">165</span> participaciones acumuladas en Z! Live (2016–2027) con su subgénero, origen y ediciones: filtra por nombre, país, género, etapa o edición concreta (incluyendo las 19 confirmadas para 2027).
                     </p>
                     <div class="mt-2 inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-zlive-black border border-zlive-border text-xs font-mono text-amber-400">
                         <i class="fa-solid fa-filter text-[11px]"></i>
-                        <span id="bands-count-indicator">Mostrando 175 de 175 bandas</span>
+                        <span id="bands-count-indicator">Mostrando 140 de 140 bandas</span>
                     </div>
                 </div>
 
@@ -3137,6 +3137,21 @@
         let currentBandRankFilter = 'all';
         let chartsInitialized = false;
 
+        function syncBandsSummaryCounts() {
+            const totalBands = historicalBands.length;
+            const totalShows = historicalBands.reduce((acc, b) => acc + (Number(b.count) || 0), 0);
+
+            ['bands-total-title', 'bands-total-desc'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.textContent = totalBands;
+            });
+
+            ['shows-total-title', 'shows-total-desc'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.textContent = totalShows;
+            });
+        }
+
         function initializeAllCharts() {
             if (typeof Chart === 'undefined' || chartsInitialized) return;
             chartsInitialized = true;
@@ -3145,6 +3160,7 @@
                 Chart.defaults.color = '#94a3b8';
                 Chart.defaults.font.family = "'Inter', sans-serif";
 
+                syncBandsSummaryCounts();
                 initAttendanceChart();
                 initWeatherChart();
                 initWeatherDonutChart();
@@ -3684,6 +3700,7 @@
         }
 
         function renderBandsTable(data) {
+            syncBandsSummaryCounts();
             const tbody = document.getElementById('bands-table-body');
             const noResults = document.getElementById('no-results-msg');
             const countIndicator = document.getElementById('bands-count-indicator');
